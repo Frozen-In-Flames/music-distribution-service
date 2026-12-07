@@ -1,0 +1,92 @@
+========================================================================
+MUSIC DISTRIBUTION SERVICE: FOUNDING DEMONSTRATION
+Founding artist: Aries Hilton (Frozen In Flames), Lucid Triangulation Records
+Founding catalog: the five DistroKid-evidenced albums, 61 tracks,
+plus the single Source ID. Earnings: the distributor's own itemized
+support ledger (Nov 2025 to Aug 2026) and its app Bank total
+(Nov 2025 to Oct 2026, screenshot December 6, 2026).
+========================================================================
+
+CATALOG
+  Battles For Betterment (ALBUM): 7 tracks in the evidenced catalog, 1 individually named in the record
+  Become Real (ALBUM): 13 tracks in the evidenced catalog, 1 individually named in the record
+  When Right (ALBUM): 13 tracks in the evidenced catalog, 0 individually named in the record
+  FREEZE BURN (ALBUM): 11 tracks in the evidenced catalog, 1 individually named in the record
+  Forever Sustained (ALBUM): 17 tracks in the evidenced catalog, 0 individually named in the record
+  Source ID (SINGLE): 1 track in the evidenced catalog, 1 individually named in the record
+
+ROYALTY STATEMENT
+Artist: aries-hilton
+Statement window (by activity date): 2025-11-01 to 2026-10-31
+Generated: 2026-12-06
+Service share this period: 15.00 percent, reinvested into the model and the platform for the whole roster
+
+Earning events (every event dated: activity date and reported date):
+  Facebook: gross $0.09, pool $0.01, artist $0.08, activity 2026-08-31, reported 2026-10-31
+  Other stores (unitemized remainder): gross $1.80, pool $0.27, artist $1.53, activity 2026-08-31, reported 2026-10-31
+  YouTube Ads: gross $32.31, pool $4.85, artist $27.46, activity 2026-08-31, reported 2026-10-31
+  YouTube Red: gross $3.07, pool $0.46, artist $2.61, activity 2026-08-31, reported 2026-10-31
+  Other stores (Sep-Oct 2026 increment, unitemized): gross $18.65, pool $2.80, artist $15.85, activity 2026-10-31, reported 2026-12-06
+
+Gross in window: $55.92
+Pool share in window: $8.39
+Artist share in window: $47.53
+Opening balance: $0.00
+Withdrawals in window: $0.00
+Closing balance (visible and withdrawable): $47.53
+
+Artist balance after the statement: $47.53 (visible, withdrawable, no minimum, no debt)
+Collective reinvestment pool: $8.39 (funds the model and the platform for the whole roster)
+
+KINDLING MODEL
+  kindling-001: owner aries-hilton, version 1, registered 2025-12-05, annual fine-tune cycle of 365 days
+
+SYNC PITCHES (tracked, not submitted)
+  Become Real: status PREPARED, submitted date: none
+  LET YOUR SPIRIT GLIDE (Ultra): status PREPARED, submitted date: none
+  Freedom For Anti Hero: status PREPARED, submitted date: none
+
+PER-APP STATEMENT VIEW (rebuilt from account-holder reports)
+Earnings and usage per platform, per release.
+
+Facebook: $0.09 total earnings
+  catalog level (not attributed to one release): $0.09
+Unitemized: $20.45 total earnings
+  catalog level (not attributed to one release) via Other stores (unitemized remainder): $1.80
+  catalog level (not attributed to one release) via Other stores, Sep-Oct 2026 increment (unitemized, per app Bank total): $18.65
+YouTube: $35.38 total earnings
+  catalog level (not attributed to one release) via YouTube Ads: $32.31
+  catalog level (not attributed to one release) via YouTube Red: $3.07
+
+Usage metrics (basis labeled; these are not payment bases):
+  Meta (Facebook and Instagram): Source ID views 100,000 (artist reported)
+  Meta (Facebook and Instagram): Source ID reels using sound 50 (artist reported)
+
+Total earnings across platforms: $55.92
+
+SOCIAL DISTRIBUTION: FIRST PACKAGE OF THE DAILY LOOP
+  2026-12-07: Become Real on TikTok, mode LIBRARY_SOUND
+  Sound instruction: Attach the sound from the TikTok library inside the TikTok UI. Do not upload a finished video with the audio baked in: a library attachment is the use that pays through distribution at the full pass-through rate, while baked in audio is user-generated content.
+  Video status: INTERFACE_ONLY (Reactor plug-in point)
+
+TOOLKIT REGISTERED FOR ARTISTS
+  VariTheory: tool SHIPPED, service integration REGISTRY_LINK
+  fif-ears: tool SHIPPED, service integration REGISTRY_LINK
+  Reactor: tool SHIPPED, service integration INTERFACE_ONLY
+  Frozen In Flames Channel Strip: tool SHIPPED, service integration REGISTRY_LINK
+  Scale System: tool SHIPPED, service integration REGISTRY_LINK
+  Kindling: tool PARTIAL, service integration REGISTRY_AND_CADENCE
+
+WHAT REMAINS UNPROVEN
+  DSP delivery to real stores is UNPROVEN: no backend delivery
+  partner is signed, so no release in this system has been
+  delivered to a store by this service.
+  Real-world payout disbursement is UNPROVEN: the accounting
+  model records withdrawals; no bank or payout rail is integrated.
+  Kindling model training is UNPROVEN inside this service: the
+  registry, ownership, and cadence are real; training executes
+  inside Kindling itself.
+  Reactor video rendering through this pipeline is UNPROVEN:
+  the plug-in interface is defined and the render is interface-only.
+  TikTok posting is UNPROVEN as an automated act: this system
+  produces post packages; posting happens through the platform.

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "music-distribution-service"
+version = "1.0.0"
+description = "A music distribution service core built on percentage-not-paywall royalty accounting, lapse semantics that never touch artist ownership or earnings, per-artist Kindling model registration, sync pitch tracking, and a social distribution pipeline stage. The artist-facing differentiator is the open-source toolkit (VariTheory, fif-ears, Reactor, Channel Strip, Scale System, Kindling)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["lucid_distribution"]
