@@ -13,7 +13,7 @@ Status: PROVEN in code and tests (test_principles.TestRateBand).
 Status: PROVEN in code and tests (test_principles.TestNoDebtAnywhere, test_royalties.TestWithdrawalsAndPool).
 
 **C3. Lapse stops the work, never the ownership or the earnings.** When an artist stops paying: new submissions stop, Kindling evolution pauses, and nothing else happens. There is no takedown path, no earnings shutoff, and no ownership change anywhere in the lapse machinery. A lapsed artist keeps earning on the catalog already out.
-Status: PROVEN in code and tests (test_principles.TestLapseSemantics, test_royalties.TestEarningEvents.test_lapsed_artist_still_accrues_earnings, test_kindling ownership tests). Backend-dependency note (Dec 13, 2026): ownership, model, and earnings are absolute and ours to guarantee. Store presence during bridge phases runs through a delivery supplier and is protected by a continuity reserve plus migration inside the supplier termination window, stated in those words in artist terms. Store presence becomes fully ours to guarantee only at Phase 4 of the evolution roadmap below.
+Status: PROVEN in code and tests (test_principles.TestLapseSemantics, test_royalties.TestEarningEvents.test_lapsed_artist_still_accrues_earnings, test_kindling ownership tests). Backend-dependency note (Dec 13, 2026): ownership, model, and earnings are absolute and ours to guarantee. Store presence during bridge phases runs through a delivery supplier and is protected by a continuity reserve plus migration inside the supplier termination window, stated in those words in artist terms. Store presence becomes fully ours to guarantee only at Phase 4 of the evolution roadmap below. Non-renewal model (Dec 13, 2026): an artist who stops paying switches to non-commercial status instead of takedown. Commercial distribution, new submissions, monetization, Content ID claiming, and Kindling evolution pause; the catalog stays present and reactivatable on the same ISRCs, ownership, model, and accrued earnings untouched. A priced non-commercial retention tier in place of the supplier 60-day termination takedown is a named negotiation claim with the bridge supplier.
 
 **C4. The pool is collective.** The percentage funds the model and the platform for the whole roster, per the founding correction of November 16, 2026 ("reinvested into the model and the platform not just them"). The pool is a separate account: pool spending never touches an artist balance, and an artist balance is never spent as pool money.
 Status: PROVEN in code and tests (test_royalties.TestWithdrawalsAndPool).
@@ -39,7 +39,7 @@ Status: PROVEN for package construction and the daily planner (test_social). The
 Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, the selection, and the arithmetic, with break-even minimality proven exactly (the computed gross covers; one cent less does not). The model is built from published terms plus dated written quotes (ToneGrid, Dec 13, 2026, status QUOTED in the registry): no supplier is signed and C10 stands unchanged.
 
 **C12. Proposed business model: bridge economics inside the band, human-only distribution, phased independence.** The artist-facing share stays one number inside the 10 to 20 percent band; a bridge supplier percentage and subscription come out of the service share, never billed to artists and never recorded as artist debt. At the 15 percent default on ToneGrid Pro: artist 85, supplier 5.5 points, pool retains 9.5 points and pays the $399/mo; measured break-even is $4,200/mo gross ($50,400/yr roster-wide) before the subscription is covered, so Phase 0 is founder-funded infrastructure recorded as subsidy, monthly billing only. Content ID is a disclosed sub-rate at the 20 percent band ceiling with the supplier 15 points inside it, attested human releases only. Distribution accepts human-authored music only; each artist's Kindling model is built for research and creation support and its output is flagged non-distributable with no code path to submission. Payout lag of 60 to 90 days is disclosed with dated statements; the $100 minimum is platform-level and pooled, no per-artist minimum, no advances. Before the first external artist, a 12-month continuity reserve ($4,788 at Pro) is funded and a migration playbook rehearsed inside the 60-day termination window.
-Status: PROVEN for the arithmetic, plane separation, reserve, and claim wording in code and tests (test_business_model, 10 tests). UNPROVEN for delivery, supplier signature, and every phase gate below.
+Status: PROVEN for the arithmetic, plane separation, reserve, and claim wording in code and tests (test_business_model, 11 tests). UNPROVEN for delivery, supplier signature, and every phase gate below.
 
 ## Evolution roadmap (supplier as bridge only)
 
@@ -79,7 +79,7 @@ Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store p
 
 ## Proofs
 
-- Test suite: 119 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
+- Test suite: 120 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
 - Founding demonstration: `python3 -m lucid_distribution` runs the full pipeline and its captured output is in examples/demo_output.txt. The statement it generates reconciles exactly: gross $55.92 (the corrected DistroKid Bank total, Nov 2025 to Oct 2026 per the December 6, 2026 app screenshot), pool share $8.39 at the 15 percent default, artist share $47.53, closing balance $47.53.
 - The analytics import of the same record reconciles independently to the same $55.92, with YouTube at $35.38, Facebook at $0.09, the $1.80 remainder of the Nov 2025 to Aug 2026 support-ledger snapshot ($37.27) carried openly as unitemized because that ledger does not itemize it, and the $18.65 Sep-Oct 2026 increment carried as its own unitemized row because the app screenshot does not itemize it by store.
 - Negative controls in the suite: out-of-band rates are refused, overdrafts are refused, pool overspend is refused, malformed ISRC and UPC codes are refused, duplicate ISRCs are refused, a fourth pitch in a capped cycle is refused, a blocked pitch cannot be marked submitted, an early fine-tune is refused, and a fine-tune while lapsed is refused.
@@ -98,7 +98,7 @@ Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store p
 ## Running it
 
 ```bash
-python3 -m unittest discover -s tests   # 119 tests
+python3 -m unittest discover -s tests   # 120 tests
 python3 -m lucid_distribution           # the founding demonstration
 ```
 

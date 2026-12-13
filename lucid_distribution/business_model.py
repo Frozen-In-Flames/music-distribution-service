@@ -184,3 +184,45 @@ CLAIMS = {
                "supplier fee and subscription come out of the service "
                "share, never billed to artists",
 }
+
+
+@dataclass(frozen=True)
+class LapseTransition:
+    """Artist non-renewal: non-commercial switch, never takedown.
+
+    Stopping payment stops commercial distribution, new submissions,
+    and Kindling evolution. The catalog switches to non-commercial
+    status where the backend allows it: releases stay present,
+    monetization and Content ID claiming pause, ownership, model, and
+    accrued earnings are untouched and payable. Reactivation restores
+    commercial status on the same releases and ISRCs. This is a
+    negotiation claim with the bridge supplier: a priced
+    non-commercial retention tier instead of the 60-day termination
+    takedown, so lapse never becomes deletion.
+    """
+
+    commercial_distribution: bool = False
+    new_submissions: bool = False
+    kindling_evolution: bool = False
+    catalog_present: bool = True
+    monetization: bool = False
+    content_id_claiming: bool = False
+    ownership_retained: bool = True
+    model_retained: bool = True
+    accrued_earnings_payable: bool = True
+    takedown: bool = False
+    reactivatable_same_isrcs: bool = True
+
+
+def lapse_transition() -> LapseTransition:
+    return LapseTransition()
+
+
+# Negotiation claim put to the bridge supplier, Dec 13, 2026.
+NON_COMMERCIAL_RETENTION_CLAIM = (
+    "On artist non-renewal or platform subscription lapse, releases "
+    "switch to a priced non-commercial retention status instead of "
+    "takedown: catalog remains present and reactivatable on the same "
+    "ISRCs, monetization and Content ID claiming pause, no new "
+    "submissions, ownership and accrued earnings unaffected."
+)

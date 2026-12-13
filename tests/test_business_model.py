@@ -59,3 +59,16 @@ class TestClaimsAndPlanes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLapseNonCommercial(unittest.TestCase):
+    def test_lapse_switches_noncommercial_never_takedown(self):
+        from lucid_distribution.business_model import lapse_transition
+        t = lapse_transition()
+        self.assertTrue(t.catalog_present)
+        self.assertFalse(t.takedown)
+        self.assertFalse(t.commercial_distribution)
+        self.assertFalse(t.monetization)
+        self.assertTrue(t.ownership_retained)
+        self.assertTrue(t.accrued_earnings_payable)
+        self.assertTrue(t.reactivatable_same_isrcs)
