@@ -18,7 +18,7 @@ class TestBridgeEconomics(unittest.TestCase):
         self.assertEqual(e.subscription_cents, 39900)
         self.assertEqual(e.pool_retained_cents, 150000 - 55000 - 39900)
 
-    def test_early_phase_shortfall_is_subsidy_not_artist_debt(self):
+    def test_below_break_even_shortfall_is_platform_loss_not_artist_debt(self):
         e = bridge_economics("pro", 1500, 5592)  # founding catalog year
         self.assertLess(e.pool_retained_cents, 0)
         self.assertEqual(e.artist_cents, 5592 * 8500 // 10000)
@@ -72,3 +72,39 @@ class TestLapseNonCommercial(unittest.TestCase):
         self.assertTrue(t.ownership_retained)
         self.assertTrue(t.accrued_earnings_payable)
         self.assertTrue(t.reactivatable_same_isrcs)
+
+
+class TestNoSubsidyStartGate(unittest.TestCase):
+    def test_break_evens_all_plans_15_and_20(self):
+        from lucid_distribution.business_model import break_even_gross_cents as be
+        self.assertEqual(be("starter", 1500), 198667)
+        self.assertEqual(be("starter", 2000), 119200)
+        self.assertEqual(be("pro", 1500), 420000)
+        self.assertEqual(be("scale", 1500), 841053)
+
+    def test_artists_needed_at_founding_average(self):
+        from lucid_distribution.business_model import artists_needed
+        # $55.92/yr founding-catalog average gross
+        self.assertEqual(artists_needed("starter", 1500, 5592), 427)
+        self.assertEqual(artists_needed("pro", 1500, 5592), 902)
+        self.assertEqual(artists_needed("starter", 1500, 50400), 48)
+
+    def test_user_yearly_cost_is_share_only(self):
+        from lucid_distribution.business_model import user_yearly_cost_cents as c
+        self.assertEqual(c(0, 1500), 0)
+        self.assertEqual(c(10000, 1500), 1500)
+        self.assertEqual(c(50400, 1500), 7560)
+
+    def test_gate_refuses_below_break_even_or_runway(self):
+        from lucid_distribution.business_model import start_gate
+        self.assertFalse(start_gate("starter", 1500, 5592, 1000000).allowed)
+        self.assertFalse(start_gate("starter", 1500, 198667, 0).allowed)
+        g = start_gate("starter", 1500, 198667, 14900 * 6)
+        self.assertTrue(g.allowed)
+
+    def test_cheapest_plan_starter_until_crossover(self):
+        from lucid_distribution.business_model import cheapest_plan
+        self.assertEqual(cheapest_plan(198667, 100), "starter")
+        self.assertEqual(cheapest_plan(1250000, 100), "pro")
+        self.assertEqual(cheapest_plan(198667, 2001), "pro")
+        self.assertEqual(cheapest_plan(198667, 10001), "scale")

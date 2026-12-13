@@ -68,9 +68,13 @@ def bridge_economics(plan: str, service_rate_bps: int,
 
     Artist keeps (100 - service rate) percent. Supplier retention and
     the flat subscription are paid from the service share. The pool
-    retained figure may be negative in early phases; that shortfall is
-    founder-funded infrastructure subsidy, never artist debt, and no
-    field anywhere records it against an artist.
+    retained figure may be negative below break-even; that shortfall is
+    a platform loss, never artist debt, and no field anywhere records
+    it against an artist. There is no founder subsidy in this model:
+    the start gate below refuses to sign a supplier plan until
+    committed roster gross covers break-even and cash on hand covers
+    the payout-lag runway, so the shortfall is prevented by the gate
+    rather than absorbed by anyone.
     """
     validate_rate_bps(service_rate_bps)
     terms = TONEGRID_PLANS[plan]
@@ -182,7 +186,10 @@ CLAIMS = {
                   "supplier fee inside it, attested human releases only",
     "pricing": "one percentage inside the 10 to 20 percent band; "
                "supplier fee and subscription come out of the service "
-               "share, never billed to artists",
+               "share, never billed to artists; no fixed yearly fee; "
+               "no founder subsidy: the supplier plan is signed only "
+               "when committed roster gross covers break-even and "
+               "cash covers the payout-lag runway",
     "cloud_backup": "a copy of every song and its metadata is held "
                     "manually in cloud storage not connected to the "
                     "delivery supplier; on non-renewal it remains the "
@@ -243,3 +250,101 @@ NON_COMMERCIAL_RETENTION_CLAIM = (
     "ISRCs, monetization and Content ID claiming pause, no new "
     "submissions, ownership and accrued earnings unaffected."
 )
+
+
+# --- No-subsidy start gate, Dec 13, 2026 ---
+# Math that forces it: at the 15 percent default, break-even roster
+# gross is Starter $1,986.67/mo ($23,840/yr), Pro $4,200/mo
+# ($50,400/yr), Scale $8,410.53/mo ($100,926.32/yr). Starter is the
+# cheapest plan to break even on despite its higher percentage; Pro
+# only wins on total cost above $12,500/mo gross (where 2 points of
+# fee saving repays the $250/mo subscription difference), above
+# 2,000 releases, or when production API / white-label is required.
+# Scale only wins above 10,000 releases; its fee equals Pro.
+# The founding catalog evidenced $55.92/yr gross: at 15 percent on
+# Starter the pool nets $4.19/yr against a $1,788/yr subscription.
+# Nobody covers that gap. The service therefore does not sign until
+# commitments clear the gate; before that it builds the waitlist,
+# the standards layer, and the backup, at zero supplier cost.
+STARTER_PRO_CROSSOVER_GROSS_CENTS = 1_250_000  # $12,500/mo
+PAYOUT_RUNWAY_MONTHS = 6  # 60-90 day lag plus buffer, cash on hand
+
+
+def artists_needed(plan: str, service_rate_bps: int,
+                   avg_gross_per_artist_year_cents: int) -> int:
+    """Artists at a stated average gross to reach break-even, ceil."""
+    if avg_gross_per_artist_year_cents <= 0:
+        raise ValueError("average gross must be positive")
+    annual_be = break_even_gross_cents(plan, service_rate_bps) * 12
+    return -(-annual_be // avg_gross_per_artist_year_cents)
+
+
+def user_yearly_cost_cents(gross_year_cents: int,
+                           service_rate_bps: int) -> int:
+    """What one artist pays per year: the share, and nothing else.
+
+    No fixed yearly fee exists in this model. At 15 percent: $0 gross
+    pays $0, $100 gross pays $15, $504 gross pays $75.60, $1,000
+    gross pays $150. The subscription is a pooled platform cost
+    covered by the retained share across the roster, never divided
+    up and billed to individual users.
+    """
+    validate_rate_bps(service_rate_bps)
+    return gross_year_cents * service_rate_bps // 10000
+
+
+@dataclass(frozen=True)
+class StartGate:
+    """Signing decision with no subsidy: commitments or no launch."""
+
+    plan: str
+    service_rate_bps: int
+    committed_monthly_gross_cents: int
+    break_even_monthly_gross_cents: int
+    cash_on_hand_cents: int
+    runway_required_cents: int
+    allowed: bool
+    reason: str
+
+
+def start_gate(plan: str, service_rate_bps: int,
+               committed_monthly_gross_cents: int,
+               cash_on_hand_cents: int) -> StartGate:
+    """Allow signing only when commitments cover break-even + runway.
+
+    Committed gross means signed artist commitments with evidenced
+    catalog gross history, not projections. Cash on hand must cover
+    PAYOUT_RUNWAY_MONTHS of subscription because supplier royalties
+    lag 60 to 90 days behind delivery; that cash comes from
+    commitments and accumulated pool revenue, not a founder subsidy.
+    Below the gate the correct action is waitlist and build, not sign
+    and hope.
+    """
+    be = break_even_gross_cents(plan, service_rate_bps)
+    runway = TONEGRID_PLANS[plan]["monthly_cents"] * PAYOUT_RUNWAY_MONTHS
+    gross_ok = committed_monthly_gross_cents >= be
+    cash_ok = cash_on_hand_cents >= runway
+    if gross_ok and cash_ok:
+        reason = "committed gross covers break-even and cash covers runway"
+    elif not gross_ok and not cash_ok:
+        reason = "committed gross below break-even and cash below runway"
+    elif not gross_ok:
+        reason = "committed gross below break-even"
+    else:
+        reason = "cash below payout-lag runway"
+    return StartGate(plan, service_rate_bps,
+                     committed_monthly_gross_cents, be,
+                     cash_on_hand_cents, runway,
+                     gross_ok and cash_ok, reason)
+
+
+def cheapest_plan(monthly_gross_cents: int, releases: int,
+                  api_required: bool = False) -> str:
+    """Plan selection by measured cost, not by tier name."""
+    if releases > 10000:
+        return "scale"
+    if api_required or releases > 2000:
+        return "pro"
+    if monthly_gross_cents >= STARTER_PRO_CROSSOVER_GROSS_CENTS:
+        return "pro"
+    return "starter"
