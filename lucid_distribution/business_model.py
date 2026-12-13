@@ -336,9 +336,10 @@ NON_COMMERCIAL_RETENTION_CLAIM = (
 # fee saving repays the $250/mo subscription difference), above
 # 2,000 releases, or when production API / white-label is required.
 # Scale only wins above 10,000 releases; its fee equals Pro.
-# The founding catalog evidenced $55.92/yr gross: at 15 percent on
-# Starter the pool nets $4.19/yr against a $1,788/yr subscription.
-# Nobody covers that gap. The service therefore does not sign until
+# Scenario check: one artist grossing $55.92/yr at 15 percent on
+# Starter nets the pool $4.19/yr against a $1,788/yr subscription.
+# Nobody covers that gap, and the founder legacy catalog is not
+# launch inventory or a launch revenue assumption (underwriting.py). The service therefore does not sign until
 # commitments clear the gate; before that it builds the waitlist,
 # the standards layer, and the backup, at zero supplier cost.
 STARTER_PRO_CROSSOVER_GROSS_CENTS = 1_250_000  # $12,500/mo
