@@ -183,6 +183,12 @@ CLAIMS = {
     "pricing": "one percentage inside the 10 to 20 percent band; "
                "supplier fee and subscription come out of the service "
                "share, never billed to artists",
+    "cloud_backup": "a copy of every song and its metadata is held "
+                    "manually in cloud storage not connected to the "
+                    "delivery supplier; on non-renewal it remains the "
+                    "artist non-commercial backup, and port-out "
+                    "delivers audio, metadata, and hashed manifest at "
+                    "zero charge with no balance created",
 }
 
 

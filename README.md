@@ -41,6 +41,9 @@ Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, 
 **C12. Proposed business model: bridge economics inside the band, human-only distribution, phased independence.** The artist-facing share stays one number inside the 10 to 20 percent band; a bridge supplier percentage and subscription come out of the service share, never billed to artists and never recorded as artist debt. At the 15 percent default on ToneGrid Pro: artist 85, supplier 5.5 points, pool retains 9.5 points and pays the $399/mo; measured break-even is $4,200/mo gross ($50,400/yr roster-wide) before the subscription is covered, so Phase 0 is founder-funded infrastructure recorded as subsidy, monthly billing only. Content ID is a disclosed sub-rate at the 20 percent band ceiling with the supplier 15 points inside it, attested human releases only. Distribution accepts human-authored music only; each artist's Kindling model is built for research and creation support and its output is flagged non-distributable with no code path to submission. Payout lag of 60 to 90 days is disclosed with dated statements; the $100 minimum is platform-level and pooled, no per-artist minimum, no advances. Before the first external artist, a 12-month continuity reserve ($4,788 at Pro) is funded and a migration playbook rehearsed inside the 60-day termination window.
 Status: PROVEN for the arithmetic, plane separation, reserve, and claim wording in code and tests (test_business_model, 11 tests). UNPROVEN for delivery, supplier signature, and every phase gate below.
 
+**C13. Artist cloud backup and zero-charge port-out, independent of the supplier.** The service manually holds a copy of every song and its metadata in cloud storage that is not connected to ToneGrid or any delivery supplier, copied at ingest before supplier submission and verified by SHA-256. On artist non-renewal or stop-pay, the catalog switches to non-commercial status and the backup remains the artist non-commercial copy; it is never deleted as leverage. Port-out delivers a package of audio masters, metadata JSON, and a hashed manifest at zero charge, creating no balance owed, so leaving never requires the supplier permission and cannot become a debt trap. The backup target refuses construction if supplier-connected.
+Status: PROVEN for the manifest, hash verification, package round-trip, refusal of missing or altered audio, and zero-charge lapse state in code and tests (test_backup, 9 tests). UNPROVEN for the live cloud storage adapter and operational backup of real artist masters, which require the chosen bucket and ingest integration.
+
 ## Evolution roadmap (supplier as bridge only)
 
 We own every layer except the store pipe, then earn the pipe. Each phase removes one dependency and is gated by measured volume, not hope.
@@ -73,13 +76,14 @@ Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store p
 - `lucid_distribution/social.py`: post package construction with the library-sound rule enforced, house caption rules enforced (no em dashes, no forbidden hashtags), the daily loop planner, and the VideoRenderer plug-in interface.
 - `lucid_distribution/toolkit.py`: the toolkit registry, keeping tool status and service integration as separate, honestly labeled axes.
 - `lucid_distribution/founding.py` and `demo.py`: the founding artist's evidenced catalog and earnings as seed data, and the end-to-end demonstration that runs the whole service over them.
+- `lucid_distribution/backup.py`: artist cloud backup independent of the delivery supplier. Song and metadata copies with SHA-256 manifest, non-commercial lapse state, zero-charge port-out package with hash verification, supplier-connected targets refused.
 - `lucid_distribution/business_model.py`: the Dec 13, 2026 proposed model as code. Bridge economics with the supplier fee inside the service share, exact break-even, Content ID sub-rate at the band ceiling, human/research plane separation, continuity reserve, evolution phases, and revised claim wording.
 - `lucid_distribution/procurement.py`: the supplier registry and expense model. Every expense line mapped to its supplier with source and date, quote-only lines marked QUOTE_REQUESTED with no invented numbers, backend selection at catalog scale, and exact break-even computation inside the founding band.
 - `data/`: the seed datasets, each carrying its evidence and source notes inside the file.
 
 ## Proofs
 
-- Test suite: 120 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
+- Test suite: 129 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
 - Founding demonstration: `python3 -m lucid_distribution` runs the full pipeline and its captured output is in examples/demo_output.txt. The statement it generates reconciles exactly: gross $55.92 (the corrected DistroKid Bank total, Nov 2025 to Oct 2026 per the December 6, 2026 app screenshot), pool share $8.39 at the 15 percent default, artist share $47.53, closing balance $47.53.
 - The analytics import of the same record reconciles independently to the same $55.92, with YouTube at $35.38, Facebook at $0.09, the $1.80 remainder of the Nov 2025 to Aug 2026 support-ledger snapshot ($37.27) carried openly as unitemized because that ledger does not itemize it, and the $18.65 Sep-Oct 2026 increment carried as its own unitemized row because the app screenshot does not itemize it by store.
 - Negative controls in the suite: out-of-band rates are refused, overdrafts are refused, pool overspend is refused, malformed ISRC and UPC codes are refused, duplicate ISRCs are refused, a fourth pitch in a capped cycle is refused, a blocked pitch cannot be marked submitted, an early fine-tune is refused, and a fine-tune while lapsed is refused.
@@ -98,7 +102,7 @@ Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store p
 ## Running it
 
 ```bash
-python3 -m unittest discover -s tests   # 120 tests
+python3 -m unittest discover -s tests   # 129 tests
 python3 -m lucid_distribution           # the founding demonstration
 ```
 
@@ -123,7 +127,7 @@ lucid_distribution/   the service core (money, principles, catalog,
                       royalties, kindling, analytics, syncpitch,
                       social, toolkit, procurement, founding, demo)
 data/                 seed datasets with evidence notes
-tests/                119 standard-library tests
+tests/                129 standard-library tests
 examples/             captured founding demonstration output
 BUILD-NOTES.md        dated build record, including artist corrections
 ```
