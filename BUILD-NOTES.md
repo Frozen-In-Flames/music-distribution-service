@@ -47,3 +47,9 @@ What this does not change: no supplier is signed, no quote has been received, de
 - No backend delivery partner contacted; quotes are a planning-day action in the goal record, and the delivery claim stays UNPROVEN until one is signed.
 - No payout rail integrated; withdrawals are accounting records in the model, labeled as such.
 - No contact with any artist, vendor, or platform.
+
+## 2026-12-13: Proposed business model, ToneGrid bridge and evolution roadmap
+
+Aries directed the repo updated to the new proposed business model based on research and cost, with his go-ahead for this directory. Source: ToneGrid written quote Dec 13, 2026 (Pro $399/mo plus 5.5 percent, 150+ stores, Content ID 15 percent replacing distribution fee, payout 60 to 90 days $100 platform minimum, termination takedown 60 days), business-model change analysis and own-distribution evolution roadmap of the same date.
+
+Built: lucid_distribution/business_model.py (bridge economics with supplier fee inside the service share, exact break-even $4,200/mo gross at Pro 15 percent, Content ID sub-rate at the 20 percent ceiling, human/research plane separation, 12-month continuity reserve $4,788, five evolution phases, revised claim wording), ToneGrid Starter/Pro/Scale lines in the procurement registry with new QUOTED status (44 lines), README claim C12, C3 backend-dependency note, C10 quote status, roadmap section. Framing fix applied: brand-comparison opening and third-party creation-tool line removed; human distribution and artist AI research separation stated as our terms. Tests: 119 passing (109 prior plus 10 new). No supplier signed; signature gated on survival, fraud bounds, API confirmation, export format in writing. Selection and signature remain Aries only.

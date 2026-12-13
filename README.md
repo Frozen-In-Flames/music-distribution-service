@@ -1,6 +1,6 @@
 # Music Distribution Service
 
-A music distribution service core, built under Lucid Triangulation Records, that differs from DistroKid, TuneCore, and UnitedMasters in two ways that are enforced in code rather than promised in marketing. First, the royalty model is a percentage of earnings inside a fixed 10 to 20 percent band, never a paywall, and the data model contains no debt, recoupment, or amount-owed field anywhere, so an artist can never end up owing the service for distributing their own music. Second, artists who distribute here also get the open-source music and video toolkit (VariTheory, fif-ears, Reactor, the Channel Strip, the Scale System, and Kindling), and every artist gets a Kindling custom model trained on their own catalog, which the artist owns permanently.
+A music distribution service core, built under Lucid Triangulation Records, that differs from incumbent distributors in two ways that are enforced in code rather than promised in marketing. First, the royalty model is a percentage of earnings inside a fixed 10 to 20 percent band, never a paywall, and the data model contains no debt, recoupment, or amount-owed field anywhere, so an artist can never end up owing the service for distributing their own music. Second, artists who distribute here also get the open-source music and video toolkit (VariTheory, fif-ears, Reactor, the Channel Strip, the Scale System, and Kindling), and every artist gets a Kindling custom model trained on their own catalog, which the artist owns permanently.
 
 The founding catalog is the founding artist's own: Aries Hilton (Frozen In Flames), 700+ songs released, with the five DistroKid-evidenced albums (61 tracks) seeded from the distributor's own notices and the earnings seeded from the distributor's own support ledger and app Bank record.
 
@@ -13,7 +13,7 @@ Status: PROVEN in code and tests (test_principles.TestRateBand).
 Status: PROVEN in code and tests (test_principles.TestNoDebtAnywhere, test_royalties.TestWithdrawalsAndPool).
 
 **C3. Lapse stops the work, never the ownership or the earnings.** When an artist stops paying: new submissions stop, Kindling evolution pauses, and nothing else happens. There is no takedown path, no earnings shutoff, and no ownership change anywhere in the lapse machinery. A lapsed artist keeps earning on the catalog already out.
-Status: PROVEN in code and tests (test_principles.TestLapseSemantics, test_royalties.TestEarningEvents.test_lapsed_artist_still_accrues_earnings, test_kindling ownership tests).
+Status: PROVEN in code and tests (test_principles.TestLapseSemantics, test_royalties.TestEarningEvents.test_lapsed_artist_still_accrues_earnings, test_kindling ownership tests). Backend-dependency note (Dec 13, 2026): ownership, model, and earnings are absolute and ours to guarantee. Store presence during bridge phases runs through a delivery supplier and is protected by a continuity reserve plus migration inside the supplier termination window, stated in those words in artist terms. Store presence becomes fully ours to guarantee only at Phase 4 of the evolution roadmap below.
 
 **C4. The pool is collective.** The percentage funds the model and the platform for the whole roster, per the founding correction of November 16, 2026 ("reinvested into the model and the platform not just them"). The pool is a separate account: pool spending never touches an artist balance, and an artist balance is never spent as pool money.
 Status: PROVEN in code and tests (test_royalties.TestWithdrawalsAndPool).
@@ -33,10 +33,25 @@ Status: PROVEN in code and tests (test_syncpitch). The first dataset is the prep
 **C9. The daily social loop as a pipeline stage.** A catalog track goes in and a complete TikTok post package comes out, shaped so the post pays: the sound is attached from TikTok's own library inside the TikTok UI (the library use that pays through distribution at full pass-through), never baked into an uploaded video by default. Video rendering plugs in through a defined interface where Reactor connects.
 Status: PROVEN for package construction and the daily planner (test_social). The Reactor connection is interface-only in v1, and automated posting is UNPROVEN.
 
-**C10. Delivery to real stores.** UNPROVEN. No backend delivery partner is signed. Nothing in this repository has delivered a release to Spotify, Apple Music, or any other store, and no claim in this README should be read as saying otherwise. The backend decision (white-label infrastructure versus direct deals) is a planning question with named options in the goal record; the toolkit sits on top of whichever backend is chosen and does not itself deliver music to stores.
+**C10. Delivery to real stores.** UNPROVEN. No backend delivery partner is signed. Nothing in this repository has delivered a release to Spotify, Apple Music, or any other store, and no claim in this README should be read as saying otherwise. Strongest written quote on file (Dec 13, 2026): ToneGrid Pro, $399/mo plus 5.5 percent net royalty fee, 10,000 releases, custom domain, production API, 150+ stores, YouTube through a direct deal plus Merlin for human releases only, Content ID 15 percent replacing the distribution fee, payout 60 to 90 days with a $100 platform minimum, termination takedown within 60 days. Signature is gated on written catalogue-survival or wind-down terms, bounded fraud clause, server-side API confirmation, and export format. The supplier is a bridge with an exit date and exit data, never the business.
 
-**C11. Every expense is mapped to a supplier, and coverage is computed, not asserted.** The procurement module carries a supplier registry (data/procurement.json, 41 lines) mapping every expense of running the service to its supplier: delivery backend, ISRC issuance, UPC issuance, DDEX feed, Content ID administration, payout rail, storage and bandwidth, royalty ingestion, hosting, and support. Every priced line was read from the provider's own published page on 2026-12-06 and carries its source and date; a line whose provider publishes no price is marked QUOTE_REQUESTED and carries no invented number, and the registry refuses to construct a cost line with no source at all. The expense model prices rosters of 1, 10, 100, and 1,000 artists at stated catalog assumptions, selects the cheapest eligible published-price backend at each scale, and computes the break-even gross royalty volume per artist at 10, 15, and 20 percent. At the 15 percent default, break-even gross per artist per year is $3,392.70 at a one-artist roster, $535.74 at 10, $290.63 at 100, and $246.93 at 1,000.
-Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, the selection, and the arithmetic, with break-even minimality proven exactly (the computed gross covers; one cent less does not). The model is built from published terms only: no supplier is signed, no quote has been received yet, and C10 stands unchanged. Quote outreach for the QUOTE_REQUESTED lines was authorized by the founder on 2026-12-06 and runs outside this repository.
+**C11. Every expense is mapped to a supplier, and coverage is computed, not asserted.** The procurement module carries a supplier registry (data/procurement.json, 44 lines) mapping every expense of running the service to its supplier: delivery backend, ISRC issuance, UPC issuance, DDEX feed, Content ID administration, payout rail, storage and bandwidth, royalty ingestion, hosting, and support. Every priced line was read from the provider's own published page on 2026-12-06 and carries its source and date; a line whose provider publishes no price is marked QUOTE_REQUESTED and carries no invented number, and the registry refuses to construct a cost line with no source at all. The expense model prices rosters of 1, 10, 100, and 1,000 artists at stated catalog assumptions, selects the cheapest eligible published-price backend at each scale, and computes the break-even gross royalty volume per artist at 10, 15, and 20 percent. At the 15 percent default, break-even gross per artist per year is $3,392.70 at a one-artist roster, $535.74 at 10, $290.63 at 100, and $246.93 at 1,000.
+Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, the selection, and the arithmetic, with break-even minimality proven exactly (the computed gross covers; one cent less does not). The model is built from published terms plus dated written quotes (ToneGrid, Dec 13, 2026, status QUOTED in the registry): no supplier is signed and C10 stands unchanged.
+
+**C12. Proposed business model: bridge economics inside the band, human-only distribution, phased independence.** The artist-facing share stays one number inside the 10 to 20 percent band; a bridge supplier percentage and subscription come out of the service share, never billed to artists and never recorded as artist debt. At the 15 percent default on ToneGrid Pro: artist 85, supplier 5.5 points, pool retains 9.5 points and pays the $399/mo; measured break-even is $4,200/mo gross ($50,400/yr roster-wide) before the subscription is covered, so Phase 0 is founder-funded infrastructure recorded as subsidy, monthly billing only. Content ID is a disclosed sub-rate at the 20 percent band ceiling with the supplier 15 points inside it, attested human releases only. Distribution accepts human-authored music only; each artist's Kindling model is built for research and creation support and its output is flagged non-distributable with no code path to submission. Payout lag of 60 to 90 days is disclosed with dated statements; the $100 minimum is platform-level and pooled, no per-artist minimum, no advances. Before the first external artist, a 12-month continuity reserve ($4,788 at Pro) is funded and a migration playbook rehearsed inside the 60-day termination window.
+Status: PROVEN for the arithmetic, plane separation, reserve, and claim wording in code and tests (test_business_model, 10 tests). UNPROVEN for delivery, supplier signature, and every phase gate below.
+
+## Evolution roadmap (supplier as bridge only)
+
+We own every layer except the store pipe, then earn the pipe. Each phase removes one dependency and is gated by measured volume, not hope.
+
+- Phase 0, bridge (months 0 to 6): supplier monthly only, fee inside the service share, continuity reserve, continuous export of catalog, metadata, ISRC/UPC, and royalty history, migration playbook rehearsed. Gate out: roster gross measured, delivery QC error rate near zero, statements reconciled monthly.
+- Phase 1, own the standards layer (months 3 to 12, parallel): DDEX ERN generation and DSR ingestion into the royalty ledger, own ISRC registrant and GS1 UPC prefixes, QC and fraud screening. Gate out: ERN packages validate against schemas, DSR ingestion reconciles to supplier statements to the cent.
+- Phase 2, Merlin membership when eligible: collective licensing at 1.5 percent admin with trade association membership; the supplier percentage disappears. At $10,000/mo gross the bridge costs $949/mo and Merlin admin is $150/mo; the difference funds engineering and reserve inside the band.
+- Phase 3, direct DSP deals, volume-gated: specialist stores first, direct major deals and direct Content ID when volume and evidence force the conversation.
+- Phase 4, supplier becomes optional commodity: catalogue survival stops being a negotiation and the lapse promise is fully ours to guarantee.
+
+Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store presence backend-dependent during bridge phases and protected by reserve plus migration; human-authored distribution only with artist AI research separate; payout lag and pooled threshold disclosed; Content ID sub-rate disclosed. Nothing is claimed beyond what the current phase controls.
 
 ## Implications
 
@@ -58,12 +73,13 @@ Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, 
 - `lucid_distribution/social.py`: post package construction with the library-sound rule enforced, house caption rules enforced (no em dashes, no forbidden hashtags), the daily loop planner, and the VideoRenderer plug-in interface.
 - `lucid_distribution/toolkit.py`: the toolkit registry, keeping tool status and service integration as separate, honestly labeled axes.
 - `lucid_distribution/founding.py` and `demo.py`: the founding artist's evidenced catalog and earnings as seed data, and the end-to-end demonstration that runs the whole service over them.
+- `lucid_distribution/business_model.py`: the Dec 13, 2026 proposed model as code. Bridge economics with the supplier fee inside the service share, exact break-even, Content ID sub-rate at the band ceiling, human/research plane separation, continuity reserve, evolution phases, and revised claim wording.
 - `lucid_distribution/procurement.py`: the supplier registry and expense model. Every expense line mapped to its supplier with source and date, quote-only lines marked QUOTE_REQUESTED with no invented numbers, backend selection at catalog scale, and exact break-even computation inside the founding band.
 - `data/`: the seed datasets, each carrying its evidence and source notes inside the file.
 
 ## Proofs
 
-- Test suite: 109 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
+- Test suite: 119 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
 - Founding demonstration: `python3 -m lucid_distribution` runs the full pipeline and its captured output is in examples/demo_output.txt. The statement it generates reconciles exactly: gross $55.92 (the corrected DistroKid Bank total, Nov 2025 to Oct 2026 per the December 6, 2026 app screenshot), pool share $8.39 at the 15 percent default, artist share $47.53, closing balance $47.53.
 - The analytics import of the same record reconciles independently to the same $55.92, with YouTube at $35.38, Facebook at $0.09, the $1.80 remainder of the Nov 2025 to Aug 2026 support-ledger snapshot ($37.27) carried openly as unitemized because that ledger does not itemize it, and the $18.65 Sep-Oct 2026 increment carried as its own unitemized row because the app screenshot does not itemize it by store.
 - Negative controls in the suite: out-of-band rates are refused, overdrafts are refused, pool overspend is refused, malformed ISRC and UPC codes are refused, duplicate ISRCs are refused, a fourth pitch in a capped cycle is refused, a blocked pitch cannot be marked submitted, an early fine-tune is refused, and a fine-tune while lapsed is refused.
@@ -72,7 +88,7 @@ Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, 
 ## What remains UNPROVEN
 
 - DSP delivery to real stores (C10): no backend partner signed. The procurement model prices the options from published terms; pricing a pipe is not signing for one.
-- Quoted prices for the quote-only suppliers (FUGA, SonoSuite, Revelator setup and distribution fees, Tipalti per-payment fees, Wise Platform per-route fees, LabelGrid Imprint): outreach authorized 2026-12-06 and in flight outside this repository; the registry carries no numbers for these lines until a real quote lands.
+- Quoted prices for the remaining quote-only suppliers (FUGA, SonoSuite, Revelator, LabelGrid Imprint, payout rails): outreach in flight outside this repository; the registry carries no numbers for these lines until a real quote lands. ToneGrid quoted in writing Dec 13, 2026 and recorded as QUOTED; Symphonic and Vydia automated receipts only, no terms yet.
 - Real-world payout disbursement: the accounting model records withdrawals; no bank or payout rail (Tipalti or other) is integrated.
 - Kindling model training inside this service: registry, ownership, and cadence are real; training executes inside Kindling.
 - Reactor rendering through the social pipeline: the interface is defined; the Reactor directory was not touched in this build.
@@ -82,7 +98,7 @@ Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, 
 ## Running it
 
 ```bash
-python3 -m unittest discover -s tests   # 109 tests
+python3 -m unittest discover -s tests   # 119 tests
 python3 -m lucid_distribution           # the founding demonstration
 ```
 
@@ -98,7 +114,7 @@ No dependencies beyond the Python 3.11+ standard library.
 6. Annual fine-tune, never a weak model: the custom model updates yearly, on a full year of the artist's catalog across their albums.
 7. Renewal is a generative review: at renewal, the new model generates covers and remasters of the artist's full albums, and the artist judges the growth by hearing it.
 
-The model in one line, in the founder's framing: Suno, but with distribution attached, a creation home and a distributor in one place, where artists stay because their working catalog lives and evolves there, not because they are trapped.
+The model in one line: a creation home and a distributor in one place, where artists stay because their working catalog lives and evolves there, not because they are trapped. Human music is distributed; each artist's own model is built for research and creation support and is not distributed through the platform.
 
 ## Layout
 
@@ -107,7 +123,7 @@ lucid_distribution/   the service core (money, principles, catalog,
                       royalties, kindling, analytics, syncpitch,
                       social, toolkit, procurement, founding, demo)
 data/                 seed datasets with evidence notes
-tests/                109 standard-library tests
+tests/                119 standard-library tests
 examples/             captured founding demonstration output
 BUILD-NOTES.md        dated build record, including artist corrections
 ```

@@ -37,6 +37,7 @@ CHECKED_DATE = "2026-12-06"
 
 class CostStatus(Enum):
     PUBLISHED_PRICE = "PUBLISHED_PRICE"
+    QUOTED = "QUOTED"  # written supplier quote, dated, not signed
     QUOTE_REQUESTED = "QUOTE_REQUESTED"
     INCLUDED_IN_PLAN = "INCLUDED_IN_PLAN"
     FREE_PUBLISHED = "FREE_PUBLISHED"
@@ -133,6 +134,7 @@ class SupplierEntry:
             )
         if self.status in (
             CostStatus.PUBLISHED_PRICE,
+            CostStatus.QUOTED,
             CostStatus.FREE_PUBLISHED,
             CostStatus.INCLUDED_IN_PLAN,
         ) and self.date_checked is None:
