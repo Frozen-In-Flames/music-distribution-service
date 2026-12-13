@@ -43,23 +43,35 @@ TONEGRID_PLANS = {
               "release_cap": None, "api": True, "white_label": True},
 }
 CONTENT_ID_SUPPLIER_BPS = 1500  # replaces distribution fee, human only
-# YouTube takes its own share before any platform percentage applies.
-# Standard long-form partner revenue share is 55 percent to the partner
-# and 45 percent retained by YouTube; a particular Content ID agreement,
-# revenue category, territory, or Shorts pool can define a different
-# base, so the waterfall takes the YouTube share as an explicit input
-# and statements must disclose the base actually used.
-YOUTUBE_STANDARD_LONG_FORM_SHARE_BPS = 4500
+# ToneGrid official email, Dec 13, 2026, point 4, states only this:
+# Content ID is open on every plan for releases with no AI-generated
+# music, the fee is 15 percent of Content ID revenue replacing the
+# Standard Distribution Fee on that revenue and only if used, policy
+# is per release, and claims, revenue, and analytics are not in the
+# API or a dashboard. Point 1 states YouTube is reached through
+# ToneGrid direct deal with YouTube and through Merlin. The email
+# does NOT state any YouTube percentage, and it does NOT define the
+# Content ID revenue base: gross advertising revenue, net revenue,
+# or the amount YouTube pays out are not distinguished in the email.
+# No YouTube percentage is therefore encoded here. Guessing one from
+# a different YouTube program would misstate the supplier terms.
+# Before signing, and before quoting any artist percentage of
+# original advertising revenue, ToneGrid must confirm in writing
+# what Content ID revenue means and what YouTube retains before it.
+CONTENT_ID_YOUTUBE_SHARE_BPS = None  # not stated in ToneGrid email
 CONTENT_ID_DISCLOSURE = (
-    "YouTube retains its own percentage first, outside and before the "
-    "platform percentage. At the standard long-form 55/45 partner "
-    "revenue share, $100 of net advertising revenue leaves $55 as the "
-    "Content ID revenue base; the disclosed 20 percent platform "
-    "sub-rate then takes $11 of that $55 (supplier $8.25, pool $2.75), "
-    "and the artist receives $44. The artist percentage is therefore "
-    "80 percent of the amount received from YouTube, not 80 percent "
-    "of the original advertising revenue. Agreement-specific bases "
-    "are disclosed on the statement."
+    "ToneGrid email Dec 13, 2026 states a Content ID fee of 15 "
+    "percent of Content ID revenue, replacing the distribution fee "
+    "on that revenue, for releases with no AI-generated music. "
+    "The email does not state a YouTube percentage and does not "
+    "define the Content ID revenue base, so no artist percentage "
+    "of original advertising revenue is quoted from it. The "
+    "disclosed 20 percent platform sub-rate applies to the "
+    "Content ID revenue amount as reported: on $100 of reported "
+    "Content ID revenue, supplier receives $15, pool $5, and "
+    "artist $80. The base definition and any YouTube share taken "
+    "before that amount must be confirmed in writing and "
+    "disclosed on the statement."
 )
 PAYOUT_MINIMUM_CENTS = 10000    # platform balance, pooled, not per artist
 PAYOUT_LAG_DAYS = (60, 90)
@@ -128,42 +140,38 @@ def break_even_gross_cents(plan: str, service_rate_bps: int) -> int:
 
 @dataclass(frozen=True)
 class ContentIdWaterfall:
-    """Content ID money order: YouTube first, platform second."""
+    """Split of reported Content ID revenue. YouTube share unstated."""
 
-    gross_ad_revenue_cents: int
-    youtube_share_bps: int
-    youtube_cents: int
-    received_cents: int  # base every platform percentage applies to
+    reported_content_id_revenue_cents: int
+    youtube_share_bps: None  # not stated in ToneGrid email
     supplier_cents: int
     pool_cents: int
     artist_cents: int
 
 
 def content_id_waterfall(
-        gross_ad_revenue_cents: int,
-        youtube_share_bps: int = YOUTUBE_STANDARD_LONG_FORM_SHARE_BPS
-        ) -> ContentIdWaterfall:
-    """Split Content ID revenue with YouTube share outside the band.
+        reported_content_id_revenue_cents: int) -> ContentIdWaterfall:
+    """Split reported Content ID revenue inside the band.
 
-    The 10 to 20 percent founding band governs only the platform
-    sub-rate on money received from YouTube. It never absorbs or
-    disguises YouTube own retained percentage. At the standard
-    long-form base, $100 gross becomes YouTube $45, received $55,
-    supplier $8.25, pool $2.75, artist $44.
+    The input is the Content ID revenue amount as reported, because
+    that is the only base the ToneGrid email names, and the email
+    does not define it further or state a YouTube percentage taken
+    before it. On $100 reported: supplier $15 (15 percent, replacing
+    the distribution fee), pool $5, artist $80, under the disclosed
+    20 percent platform sub-rate. This says nothing about what
+    percentage of original advertising revenue the artist receives;
+    that cannot be computed until ToneGrid defines the base and
+    any prior YouTube share in writing.
     """
-    if gross_ad_revenue_cents < 0:
-        raise ValueError("gross revenue cannot be negative")
-    if not 0 <= youtube_share_bps < 10000:
-        raise ValueError("YouTube share must be between 0 and 100 percent")
-    youtube = gross_ad_revenue_cents * youtube_share_bps // 10000
-    received = gross_ad_revenue_cents - youtube
-    supplier = received * CONTENT_ID_SUPPLIER_BPS // 10000
-    platform_total = received * content_id_rate_bps() // 10000
+    if reported_content_id_revenue_cents < 0:
+        raise ValueError("reported Content ID revenue cannot be negative")
+    reported = reported_content_id_revenue_cents
+    supplier = reported * CONTENT_ID_SUPPLIER_BPS // 10000
+    platform_total = reported * content_id_rate_bps() // 10000
     pool = platform_total - supplier
-    artist = received - platform_total
+    artist = reported - platform_total
     return ContentIdWaterfall(
-        gross_ad_revenue_cents, youtube_share_bps, youtube, received,
-        supplier, pool, artist)
+        reported, CONTENT_ID_YOUTUBE_SHARE_BPS, supplier, pool, artist)
 
 
 def content_id_rate_bps() -> int:
@@ -240,14 +248,17 @@ CLAIMS = {
     "payout": "60 to 90 day supplier lag disclosed with dated "
               "statements; $100 minimum is platform-level and pooled, "
               "no per-artist minimum, no advances",
-    "content_id": "YouTube retains its own percentage first, outside "
-                  "and before the platform percentage; the disclosed "
-                  "20 percent sub-rate applies only to the amount "
-                  "received from YouTube, with the supplier 15 points "
-                  "inside it and 5 points to the pool, attested human "
-                  "releases only; at the standard long-form 55/45 "
-                  "base, $100 net advertising revenue pays YouTube "
-                  "$45, supplier $8.25, pool $2.75, artist $44",
+    "content_id": "ToneGrid email states 15 percent of Content ID "
+                  "revenue replacing the distribution fee, human "
+                  "releases only; it does not state a YouTube "
+                  "percentage or define the Content ID revenue "
+                  "base, so no artist percentage of original "
+                  "advertising revenue is quoted; the disclosed "
+                  "20 percent sub-rate applies to reported Content "
+                  "ID revenue (supplier 15 points, pool 5 points, "
+                  "artist 80 percent of that reported amount); "
+                  "base definition and any prior YouTube share "
+                  "must be confirmed in writing before signing",
     "pricing": "one percentage inside the 10 to 20 percent band; "
                "supplier fee and subscription come out of the service "
                "share, never billed to artists; no fixed yearly fee; "

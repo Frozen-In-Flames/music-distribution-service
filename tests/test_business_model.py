@@ -111,26 +111,32 @@ class TestNoSubsidyStartGate(unittest.TestCase):
 
 
 class TestYouTubeContentIdDisclosure(unittest.TestCase):
-    def test_youtube_share_outside_platform_percentage(self):
+    def test_split_of_reported_content_id_revenue(self):
         from lucid_distribution.business_model import content_id_waterfall
-        w = content_id_waterfall(10000)  # $100 net advertising revenue
-        self.assertEqual(w.youtube_cents, 4500)
-        self.assertEqual(w.received_cents, 5500)
-        self.assertEqual(w.supplier_cents, 825)
-        self.assertEqual(w.pool_cents, 275)
-        self.assertEqual(w.artist_cents, 4400)
+        w = content_id_waterfall(10000)  # $100 reported Content ID revenue
+        self.assertEqual(w.supplier_cents, 1500)
+        self.assertEqual(w.pool_cents, 500)
+        self.assertEqual(w.artist_cents, 8000)
         self.assertEqual(
-            w.youtube_cents + w.supplier_cents + w.pool_cents
-            + w.artist_cents, 10000)
+            w.supplier_cents + w.pool_cents + w.artist_cents, 10000)
 
-    def test_agreement_specific_youtube_base_is_explicit(self):
-        from lucid_distribution.business_model import content_id_waterfall
-        w = content_id_waterfall(10000, youtube_share_bps=0)
-        self.assertEqual((w.received_cents, w.artist_cents), (10000, 8000))
+    def test_youtube_percentage_not_stated_not_guessed(self):
+        from lucid_distribution.business_model import (
+            CONTENT_ID_DISCLOSURE, CONTENT_ID_YOUTUBE_SHARE_BPS,
+            content_id_waterfall)
+        self.assertIsNone(CONTENT_ID_YOUTUBE_SHARE_BPS)
+        self.assertIsNone(content_id_waterfall(10000).youtube_share_bps)
+        self.assertIn("does not state a YouTube percentage",
+                      CONTENT_ID_DISCLOSURE)
+        self.assertIn("does not define the Content ID revenue base",
+                      CONTENT_ID_DISCLOSURE)
         with self.assertRaises(ValueError):
-            content_id_waterfall(10000, youtube_share_bps=10000)
+            content_id_waterfall(-1)
 
-    def test_claim_discloses_order_and_example(self):
-        self.assertIn("outside", CLAIMS["content_id"])
-        self.assertIn("before the platform percentage", CLAIMS["content_id"])
-        self.assertIn("artist $44", CLAIMS["content_id"])
+    def test_claim_states_only_tonegrid_email_terms(self):
+        self.assertIn("15 percent of Content ID revenue",
+                      CLAIMS["content_id"])
+        self.assertIn("does not state a YouTube percentage",
+                      CLAIMS["content_id"])
+        self.assertNotIn("55/45", CLAIMS["content_id"])
+        self.assertNotIn("$44", CLAIMS["content_id"])
