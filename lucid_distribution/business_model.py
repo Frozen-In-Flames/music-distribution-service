@@ -43,6 +43,24 @@ TONEGRID_PLANS = {
               "release_cap": None, "api": True, "white_label": True},
 }
 CONTENT_ID_SUPPLIER_BPS = 1500  # replaces distribution fee, human only
+# YouTube takes its own share before any platform percentage applies.
+# Standard long-form partner revenue share is 55 percent to the partner
+# and 45 percent retained by YouTube; a particular Content ID agreement,
+# revenue category, territory, or Shorts pool can define a different
+# base, so the waterfall takes the YouTube share as an explicit input
+# and statements must disclose the base actually used.
+YOUTUBE_STANDARD_LONG_FORM_SHARE_BPS = 4500
+CONTENT_ID_DISCLOSURE = (
+    "YouTube retains its own percentage first, outside and before the "
+    "platform percentage. At the standard long-form 55/45 partner "
+    "revenue share, $100 of net advertising revenue leaves $55 as the "
+    "Content ID revenue base; the disclosed 20 percent platform "
+    "sub-rate then takes $11 of that $55 (supplier $8.25, pool $2.75), "
+    "and the artist receives $44. The artist percentage is therefore "
+    "80 percent of the amount received from YouTube, not 80 percent "
+    "of the original advertising revenue. Agreement-specific bases "
+    "are disclosed on the statement."
+)
 PAYOUT_MINIMUM_CENTS = 10000    # platform balance, pooled, not per artist
 PAYOUT_LAG_DAYS = (60, 90)
 TERMINATION_TAKEDOWN_DAYS = 60
@@ -106,6 +124,46 @@ def break_even_gross_cents(plan: str, service_rate_bps: int) -> int:
         raise ValueError("retained share is zero or negative; no break-even")
     exact = Fraction(terms["monthly_cents"] * 10000, retained_bps)
     return -(-exact.numerator // exact.denominator)  # ceil to the cent
+
+
+@dataclass(frozen=True)
+class ContentIdWaterfall:
+    """Content ID money order: YouTube first, platform second."""
+
+    gross_ad_revenue_cents: int
+    youtube_share_bps: int
+    youtube_cents: int
+    received_cents: int  # base every platform percentage applies to
+    supplier_cents: int
+    pool_cents: int
+    artist_cents: int
+
+
+def content_id_waterfall(
+        gross_ad_revenue_cents: int,
+        youtube_share_bps: int = YOUTUBE_STANDARD_LONG_FORM_SHARE_BPS
+        ) -> ContentIdWaterfall:
+    """Split Content ID revenue with YouTube share outside the band.
+
+    The 10 to 20 percent founding band governs only the platform
+    sub-rate on money received from YouTube. It never absorbs or
+    disguises YouTube own retained percentage. At the standard
+    long-form base, $100 gross becomes YouTube $45, received $55,
+    supplier $8.25, pool $2.75, artist $44.
+    """
+    if gross_ad_revenue_cents < 0:
+        raise ValueError("gross revenue cannot be negative")
+    if not 0 <= youtube_share_bps < 10000:
+        raise ValueError("YouTube share must be between 0 and 100 percent")
+    youtube = gross_ad_revenue_cents * youtube_share_bps // 10000
+    received = gross_ad_revenue_cents - youtube
+    supplier = received * CONTENT_ID_SUPPLIER_BPS // 10000
+    platform_total = received * content_id_rate_bps() // 10000
+    pool = platform_total - supplier
+    artist = received - platform_total
+    return ContentIdWaterfall(
+        gross_ad_revenue_cents, youtube_share_bps, youtube, received,
+        supplier, pool, artist)
 
 
 def content_id_rate_bps() -> int:
@@ -182,8 +240,14 @@ CLAIMS = {
     "payout": "60 to 90 day supplier lag disclosed with dated "
               "statements; $100 minimum is platform-level and pooled, "
               "no per-artist minimum, no advances",
-    "content_id": "disclosed sub-rate at the 20 percent band ceiling, "
-                  "supplier fee inside it, attested human releases only",
+    "content_id": "YouTube retains its own percentage first, outside "
+                  "and before the platform percentage; the disclosed "
+                  "20 percent sub-rate applies only to the amount "
+                  "received from YouTube, with the supplier 15 points "
+                  "inside it and 5 points to the pool, attested human "
+                  "releases only; at the standard long-form 55/45 "
+                  "base, $100 net advertising revenue pays YouTube "
+                  "$45, supplier $8.25, pool $2.75, artist $44",
     "pricing": "one percentage inside the 10 to 20 percent band; "
                "supplier fee and subscription come out of the service "
                "share, never billed to artists; no fixed yearly fee; "

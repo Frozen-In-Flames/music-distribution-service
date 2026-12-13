@@ -108,3 +108,29 @@ class TestNoSubsidyStartGate(unittest.TestCase):
         self.assertEqual(cheapest_plan(1250000, 100), "pro")
         self.assertEqual(cheapest_plan(198667, 2001), "pro")
         self.assertEqual(cheapest_plan(198667, 10001), "scale")
+
+
+class TestYouTubeContentIdDisclosure(unittest.TestCase):
+    def test_youtube_share_outside_platform_percentage(self):
+        from lucid_distribution.business_model import content_id_waterfall
+        w = content_id_waterfall(10000)  # $100 net advertising revenue
+        self.assertEqual(w.youtube_cents, 4500)
+        self.assertEqual(w.received_cents, 5500)
+        self.assertEqual(w.supplier_cents, 825)
+        self.assertEqual(w.pool_cents, 275)
+        self.assertEqual(w.artist_cents, 4400)
+        self.assertEqual(
+            w.youtube_cents + w.supplier_cents + w.pool_cents
+            + w.artist_cents, 10000)
+
+    def test_agreement_specific_youtube_base_is_explicit(self):
+        from lucid_distribution.business_model import content_id_waterfall
+        w = content_id_waterfall(10000, youtube_share_bps=0)
+        self.assertEqual((w.received_cents, w.artist_cents), (10000, 8000))
+        with self.assertRaises(ValueError):
+            content_id_waterfall(10000, youtube_share_bps=10000)
+
+    def test_claim_discloses_order_and_example(self):
+        self.assertIn("outside", CLAIMS["content_id"])
+        self.assertIn("before the platform percentage", CLAIMS["content_id"])
+        self.assertIn("artist $44", CLAIMS["content_id"])
