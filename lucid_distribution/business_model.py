@@ -189,6 +189,17 @@ CLAIMS = {
                     "artist non-commercial backup, and port-out "
                     "delivers audio, metadata, and hashed manifest at "
                     "zero charge with no balance created",
+    "port_out": "port-out passes the artist their last recorded "
+                "data and ends our handling: no further metadata "
+                "updates, corrections, or delivery management; the "
+                "artist finds a new distributor if needed; "
+                "non-payment opens the last recorded portable "
+                "snapshot and is never a debt trap",
+    "account_deletion": "deleting the entire account is a separate "
+                        "explicit artist request, distinct from "
+                        "non-payment; only that request deletes the "
+                        "artist songs and metadata from the backup "
+                        "cloud",
 }
 
 

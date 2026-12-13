@@ -10,10 +10,18 @@ supplier bridge workable without a debt trap:
   the copy can be verified byte for byte.
 - On artist non-renewal or stop-pay, the catalog switches to
   non-commercial status and the backup remains the artist's
-  non-commercial copy. Nothing is deleted as leverage.
-- Port-out is a package the artist can take anywhere: audio files,
-  metadata JSON, and a manifest with hashes. The port-out charge is
-  zero by construction, and no field records an amount owed for it.
+  non-commercial copy. Nothing is deleted as leverage. Non-payment
+  opens the last recorded portable snapshot; it is not an account
+  deletion and never triggers one.
+- Port-out passes the artist their last recorded data and ends our
+  handling: no further metadata updates, corrections, delivery
+  management, or distributor search on their behalf. The artist
+  takes the package to a new distributor if they need one. The
+  port-out charge is zero by construction, and no field records an
+  amount owed for it.
+- Account deletion is a separate, explicit artist request, distinct
+  from non-payment. Only that request deletes the artist's songs and
+  metadata from the backup cloud.
 - The backup target refuses construction if it is supplier-connected,
   so the fallback can never quietly become another supplier lock-in.
 
@@ -28,6 +36,7 @@ import io
 import json
 import zipfile
 from dataclasses import dataclass, field
+from enum import Enum
 
 PORT_OUT_CHARGE_CENTS = 0
 
@@ -131,7 +140,13 @@ def verify_manifest(manifest: dict) -> bool:
 
 @dataclass(frozen=True)
 class NonCommercialBackup:
-    """Lapse state of the backup: retained, portable, never leverage."""
+    """Lapse state of the backup: retained, portable, never leverage.
+
+    Non-payment opens the last recorded portable snapshot. It does
+    not delete the account or the cloud copy, and it creates no
+    balance. Metadata handling pauses with the commercial service;
+    the snapshot handed over is the last data recorded.
+    """
 
     backup_retained: bool = True
     commercial_distribution: bool = False
@@ -141,10 +156,94 @@ class NonCommercialBackup:
     supplier_dependency: bool = False
     takedown_of_backup: bool = False
     reactivatable_same_isrcs: bool = True
+    last_recorded_portable: bool = True
+    metadata_handling_continues: bool = False
+    account_deleted: bool = False
+    balance_created: bool = False
 
 
 def non_commercial_backup() -> NonCommercialBackup:
     return NonCommercialBackup()
+
+
+class ExitReason(Enum):
+    """The three exits are distinct states with distinct effects."""
+
+    NON_PAYMENT = "NON_PAYMENT"
+    PORT_OUT = "PORT_OUT"
+    ACCOUNT_DELETION_REQUEST = "ACCOUNT_DELETION_REQUEST"
+
+
+@dataclass(frozen=True)
+class PortOutTerms:
+    """Port-out hands over the last recorded data, then handling ends.
+
+    We pass the artist their last recorded songs and metadata as
+    recorded. After port-out we no longer handle metadata or
+    anything else for that catalog: no updates, corrections,
+    delivery management, or finding a new distributor. That is the
+    artist's next step if they need one. The handover is free and
+    creates no balance, so leaving is never a debt trap.
+    """
+
+    last_recorded_data_only: bool = True
+    metadata_handling_continues: bool = False
+    metadata_updates: bool = False
+    delivery_management_continues: bool = False
+    artist_finds_new_distributor: bool = True
+    port_out_charge_cents: int = PORT_OUT_CHARGE_CENTS
+    balance_created: bool = False
+    supplier_permission_required: bool = False
+    account_deleted: bool = False
+
+
+def port_out_terms() -> PortOutTerms:
+    return PortOutTerms()
+
+
+@dataclass(frozen=True)
+class AccountDeletion:
+    """Explicit account deletion: the only path that deletes cloud data.
+
+    Deleting the entire account is different from not paying.
+    Non-payment opens the last recorded portable snapshot and keeps
+    the backup. Only an explicit artist request to delete the
+    account removes their songs and metadata from the backup cloud.
+    """
+
+    artist_id: str
+    explicit_request: bool
+    distinct_from_non_payment: bool = True
+    non_payment_alone_triggers_deletion: bool = False
+    delete_cloud_audio: bool = True
+    delete_cloud_metadata: bool = True
+    deleted_object_keys: tuple = ()
+    retained_object_keys: tuple = ()
+
+
+def request_account_deletion(
+        artist_id: str, records: list[SongBackupRecord],
+        explicit_request: bool) -> AccountDeletion:
+    """Plan cloud deletion for one artist, explicit request only.
+
+    Refused without an explicit account-deletion request, so a
+    lapse, non-payment, or port-out can never be read as consent to
+    delete. Only the requesting artist's objects are listed for
+    deletion; every other artist's backup is retained.
+    """
+    if not explicit_request:
+        raise ValueError(
+            "account deletion requires an explicit artist request; "
+            "non-payment and port-out never delete the cloud backup"
+        )
+    deleted = tuple(sorted(
+        r.audio_object_key for r in records if r.artist_id == artist_id))
+    retained = tuple(sorted(
+        r.audio_object_key for r in records if r.artist_id != artist_id))
+    return AccountDeletion(
+        artist_id=artist_id, explicit_request=True,
+        deleted_object_keys=deleted, retained_object_keys=retained,
+    )
 
 
 # Manual operating procedure, stated so it can be audited.
@@ -155,10 +254,17 @@ BACKUP_PROCEDURE = (
     "verify SHA-256 of stored audio against the ingest hash",
     "refresh metadata snapshot on every metadata change",
     "quarterly restore test: rebuild one release from backup alone",
-    "on non-renewal, switch catalog to non-commercial and keep the "
-    "backup as the artist copy",
-    "on port-out request, deliver the package at zero charge with "
-    "manifest, metadata, and audio; no balance is created",
+    "on non-renewal or non-payment, switch catalog to "
+    "non-commercial, open the last recorded portable snapshot, and "
+    "keep the backup as the artist copy; non-payment never deletes "
+    "the account or the cloud copy",
+    "on port-out, pass the artist their last recorded data at zero "
+    "charge with manifest, metadata, and audio; metadata handling "
+    "and delivery management then end, and the artist finds a new "
+    "distributor if needed; no balance is created",
+    "on explicit account deletion request only, delete the artist "
+    "songs and metadata from the backup cloud; this is distinct "
+    "from non-payment and from port-out",
 )
 
 
@@ -185,11 +291,15 @@ def build_port_out_package(target: CloudBackupTarget,
         zf.writestr("metadata.json", json.dumps(
             [r.manifest_entry() for r in records], indent=2, sort_keys=True))
         zf.writestr("PORT-OUT.txt",
-                    "Artist port-out package. Audio masters, metadata, "
-                    "and a hashed manifest. Charge: zero. This backup "
-                    "was held in cloud storage not connected to the "
+                    "Artist port-out package: your last recorded data. "
+                    "Audio masters, metadata as last recorded, and a "
+                    "hashed manifest. Charge: zero. This backup was "
+                    "held in cloud storage not connected to the "
                     "delivery supplier, so leaving never requires the "
-                    "supplier's permission and creates no balance owed.\n")
+                    "supplier's permission and creates no balance "
+                    "owed. After this handover we no longer handle "
+                    "metadata or delivery for this catalog; take this "
+                    "package to a new distributor if you need one.\n")
         for record in records:
             zf.writestr(record.audio_object_key,
                         audio_by_key[record.audio_object_key])

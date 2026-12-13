@@ -42,7 +42,10 @@ Status: PROVEN in code and tests (test_procurement, 30 tests) for the registry, 
 Status: PROVEN for the arithmetic, plane separation, reserve, and claim wording in code and tests (test_business_model, 11 tests). UNPROVEN for delivery, supplier signature, and every phase gate below.
 
 **C13. Artist cloud backup and zero-charge port-out, independent of the supplier.** The service manually holds a copy of every song and its metadata in cloud storage that is not connected to ToneGrid or any delivery supplier, copied at ingest before supplier submission and verified by SHA-256. On artist non-renewal or stop-pay, the catalog switches to non-commercial status and the backup remains the artist non-commercial copy; it is never deleted as leverage. Port-out delivers a package of audio masters, metadata JSON, and a hashed manifest at zero charge, creating no balance owed, so leaving never requires the supplier permission and cannot become a debt trap. The backup target refuses construction if supplier-connected.
-Status: PROVEN for the manifest, hash verification, package round-trip, refusal of missing or altered audio, and zero-charge lapse state in code and tests (test_backup, 9 tests). UNPROVEN for the live cloud storage adapter and operational backup of real artist masters, which require the chosen bucket and ingest integration.
+Status: PROVEN for the manifest, hash verification, package round-trip, refusal of missing or altered audio, and zero-charge lapse state in code and tests (test_backup). UNPROVEN for the live cloud storage adapter and operational backup of real artist masters, which require the chosen bucket and ingest integration.
+
+**C14. Port-out ends handling; non-payment is portable; deletion is explicit.** Port-out passes the artist their last recorded data and then we no longer handle metadata or anything else for that catalog: no updates, corrections, delivery management, or finding a new distributor, which is the artist next step if needed. An artist who cannot pay is not in a debt trap: non-payment opens the last recorded portable snapshot, the backup is retained, no balance is created, and the account is not deleted. Deleting the entire account is different from not paying: only an explicit artist account-deletion request deletes their songs and metadata from the backup cloud, and only that artist objects are deleted.
+Status: PROVEN for the three distinct exit states, last-recorded port-out terms, non-payment portable state, and explicit-only deletion planning in code and tests (test_backup, 15 tests). UNPROVEN for live cloud deletion execution, which requires the chosen bucket adapter.
 
 ## Evolution roadmap (supplier as bridge only)
 
@@ -76,14 +79,14 @@ Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store p
 - `lucid_distribution/social.py`: post package construction with the library-sound rule enforced, house caption rules enforced (no em dashes, no forbidden hashtags), the daily loop planner, and the VideoRenderer plug-in interface.
 - `lucid_distribution/toolkit.py`: the toolkit registry, keeping tool status and service integration as separate, honestly labeled axes.
 - `lucid_distribution/founding.py` and `demo.py`: the founding artist's evidenced catalog and earnings as seed data, and the end-to-end demonstration that runs the whole service over them.
-- `lucid_distribution/backup.py`: artist cloud backup independent of the delivery supplier. Song and metadata copies with SHA-256 manifest, non-commercial lapse state, zero-charge port-out package with hash verification, supplier-connected targets refused.
+- `lucid_distribution/backup.py`: artist cloud backup independent of the delivery supplier. Song and metadata copies with SHA-256 manifest, non-commercial lapse state, zero-charge last-recorded port-out package with hash verification, supplier-connected targets refused, and the three distinct exits: non-payment opens the portable snapshot, port-out ends metadata handling, explicit account deletion alone deletes the cloud copy.
 - `lucid_distribution/business_model.py`: the Dec 13, 2026 proposed model as code. Bridge economics with the supplier fee inside the service share, exact break-even, Content ID sub-rate at the band ceiling, human/research plane separation, continuity reserve, evolution phases, and revised claim wording.
 - `lucid_distribution/procurement.py`: the supplier registry and expense model. Every expense line mapped to its supplier with source and date, quote-only lines marked QUOTE_REQUESTED with no invented numbers, backend selection at catalog scale, and exact break-even computation inside the founding band.
 - `data/`: the seed datasets, each carrying its evidence and source notes inside the file.
 
 ## Proofs
 
-- Test suite: 129 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
+- Test suite: 135 tests, all passing, run with the standard library only: `python3 -m unittest discover -s tests`.
 - Founding demonstration: `python3 -m lucid_distribution` runs the full pipeline and its captured output is in examples/demo_output.txt. The statement it generates reconciles exactly: gross $55.92 (the corrected DistroKid Bank total, Nov 2025 to Oct 2026 per the December 6, 2026 app screenshot), pool share $8.39 at the 15 percent default, artist share $47.53, closing balance $47.53.
 - The analytics import of the same record reconciles independently to the same $55.92, with YouTube at $35.38, Facebook at $0.09, the $1.80 remainder of the Nov 2025 to Aug 2026 support-ledger snapshot ($37.27) carried openly as unitemized because that ledger does not itemize it, and the $18.65 Sep-Oct 2026 increment carried as its own unitemized row because the app screenshot does not itemize it by store.
 - Negative controls in the suite: out-of-band rates are refused, overdrafts are refused, pool overspend is refused, malformed ISRC and UPC codes are refused, duplicate ISRCs are refused, a fourth pitch in a capped cycle is refused, a blocked pitch cannot be marked submitted, an early fine-tune is refused, and a fine-tune while lapsed is refused.
@@ -102,7 +105,7 @@ Claims as revised Dec 13, 2026: ownership, model, and earnings absolute; store p
 ## Running it
 
 ```bash
-python3 -m unittest discover -s tests   # 129 tests
+python3 -m unittest discover -s tests   # 135 tests
 python3 -m lucid_distribution           # the founding demonstration
 ```
 
@@ -127,7 +130,7 @@ lucid_distribution/   the service core (money, principles, catalog,
                       royalties, kindling, analytics, syncpitch,
                       social, toolkit, procurement, founding, demo)
 data/                 seed datasets with evidence notes
-tests/                129 standard-library tests
+tests/                135 standard-library tests
 examples/             captured founding demonstration output
 BUILD-NOTES.md        dated build record, including artist corrections
 ```
